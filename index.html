@@ -571,7 +571,7 @@ function ans(q){q=q.toLowerCase().trim();var i;
  for(i=0;i<CANT.length;i++)if(CANT[i][0].test(q))return CANT[i][1];
  return 'Hmm, I’m not sure 🤔 Try: “What can you do?”, “Can you build websites?”, “Education” or “Contact”.'}
 function reply(t,ms,cb){var ty=typing();setTimeout(function(){ty.remove();add(t,'i');if(cb)cb()},ms)}
-function ask(q){q=q.trim();if(!q||busy)return;busy=true;add(q,'o');reply(ans(q),600+Math.min(q.length*8,450),function(){busy=false})}
+function ask(q){q=q.trim();if(!q||busy)return;busy=true;add(q,'o');var ty=typing();fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})}).then(function(r){return r.json()}).then(function(d){ty.remove();add(d.reply||ans(q),'i');busy=false}).catch(function(){ty.remove();add(ans(q),'i');busy=false})}
 function toggle(){ap.classList.toggle('on');if(first&&ap.classList.contains('on')){first=false;busy=true;reply('Hi 👋 I’m Sakib’s assistant.',450,function(){reply('Ask me what work he can do, or how to contact him.',700,function(){busy=false})})}}
 ['What can you do?','Can you build websites?','Telegram','WhatsApp','Education','Contact'].forEach(function(l){var b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=function(){ask(l)};document.getElementById('ac').appendChild(b)});
 document.getElementById('fb').onclick=toggle;document.getElementById('ax').onclick=toggle;
